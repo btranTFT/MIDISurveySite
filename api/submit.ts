@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { submissionSchema, validateTrackMappings } from './responseSchema'
+import { submissionSchema, validateTrackMappings } from './responseSchema.js'
 
 const MAX_BODY_BYTES = 500_000
 const TABLE_NAME = 'survey_responses'

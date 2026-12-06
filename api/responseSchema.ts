@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { tracks } from '../src/data/tracks'
+import { tracks } from '../src/data/tracks.js'
 
 const condition = z.enum(['original', 'remapped', 'remapped_ml'])
 const versionChoices = z.enum(['A', 'B', 'none'])
