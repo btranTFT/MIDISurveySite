@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AudioLines, Check, Headphones, LockKeyhole, Radio } from 'lucide-react'
 import { tracks } from './data/tracks'
-import { createEmptyTrackResponse, isTrackResponseComplete, sanitizeTrackResponse, submittedTrackResponse, type TrackResponse } from './data/trackResponse'
+import { createEmptyTrackResponse, isTrackResponseComplete, sanitizeTrackResponse, type TrackResponse } from './data/trackResponse'
+import { createSubmissionPayload } from './data/submissionPayload'
 import {
   createEmptyBackground,
   createEmptyEligibility,
@@ -190,20 +191,15 @@ export default function App() {
     }
 
     const submitted_at = new Date().toISOString()
-    const finalResponse = {
+    const finalResponse = createSubmissionPayload({
       participant_id: survey.participant_id,
       started_at: survey.started_at,
       eligibility: survey.eligibility,
       background: survey.background,
-      tracks: tracks.map((track) => submittedTrackResponse(survey.responses[track.id], survey.responses[track.id].original.response_time)),
-      final_evaluation: {
-        ...survey.final_evaluation,
-        overall_style_convincing: survey.final_evaluation.overall_style_convincing as number,
-        musical_identity_preservation: survey.final_evaluation.musical_identity_preservation as number,
-        system_usefulness: survey.final_evaluation.system_usefulness as number,
-      },
+      responses: survey.responses,
+      final_evaluation: survey.final_evaluation,
       submitted_at,
-    }
+    })
     submissionLockRef.current = true
     setSubmissionStatus('submitting')
     try {

@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { submissionSchema, validateTrackMappings } from './responseSchema.js'
+import { getTrackMappingMismatches, submissionSchema } from './responseSchema.js'
 
 const MAX_BODY_BYTES = 500_000
 const TABLE_NAME = 'survey_responses'
@@ -57,8 +57,25 @@ export default async function handler(request: ApiRequest, response: ApiResponse
   if (contentLength > MAX_BODY_BYTES || parsedBodyLength > MAX_BODY_BYTES) return sendError(response, 413, 'Survey response is too large.')
 
   const parsed = submissionSchema.safeParse(request.body)
-  if (!parsed.success || !validateTrackMappings(parsed.data)) {
-    return sendError(response, 400, 'Survey response is incomplete or invalid.')
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((issue) => ({
+      path: issue.path.map((part) => String(part)),
+      code: issue.code,
+      message: issue.message,
+    }))
+    console.warn('Survey submission validation failed:', issues)
+    return response.status(400).json({
+      success: false,
+      message: 'Survey response is incomplete or invalid.',
+      issues,
+    })
+  }
+
+  const mismatchedTrackIds = getTrackMappingMismatches(parsed.data)
+  if (mismatchedTrackIds.length > 0) {
+    const details = { trackIds: mismatchedTrackIds, explanation: 'Track target styles or hidden condition assignments do not match the configured tracks.' }
+    console.warn('Survey track mapping validation failed:', details)
+    return response.status(400).json({ success: false, message: 'Track mapping is invalid.', ...details })
   }
 
   const supabaseUrl = process.env.SUPABASE_URL

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { confidenceOptions } from '../src/data/participant.js'
 import { tracks } from '../src/data/tracks.js'
 
 const condition = z.enum(['original', 'remapped', 'remapped_ml'])
@@ -72,7 +73,7 @@ export const submissionSchema = z.object({
     musical_identity_preservation: z.number().int().min(0).max(100),
     system_usefulness: z.number().int().min(0).max(100),
     most_influential_factor: z.enum(['Style authenticity', 'Melody preservation', 'Rhythm preservation', 'Audio quality', 'Instrument sounds', 'Musical coherence', 'Unwanted artifacts', 'Overall game suitability']),
-    rating_confidence: z.enum(['Not familiar', 'Slightly familiar', 'Moderately familiar', 'Very familiar', 'Extremely familiar']),
+    rating_confidence: z.enum(confidenceOptions),
     strongest_aspect: z.string().max(4000),
     suggested_improvement: z.string().max(4000),
   }).strict(),
@@ -80,15 +81,25 @@ export const submissionSchema = z.object({
 
 export type Submission = z.infer<typeof submissionSchema>
 
-export function validateTrackMappings(submission: Submission) {
-  if (new Set(submission.tracks.map((track) => track.track_id)).size !== tracks.length) return false
+export function getTrackMappingMismatches(submission: Submission) {
+  const mismatches = new Set<string>()
+  for (const definition of tracks) {
+    const matches = submission.tracks.filter((track) => track.track_id === definition.id)
+    const response = matches[0]
+    if (matches.length !== 1 || !response ||
+      response.target_style !== definition.targetStyle ||
+      response.original.actual_condition !== definition.versions[0].condition ||
+      response.version_a.actual_condition !== definition.versions[1].condition ||
+      response.version_b.actual_condition !== definition.versions[2].condition) {
+      mismatches.add(definition.id)
+    }
+  }
+  for (const response of submission.tracks) {
+    if (!tracks.some((track) => track.id === response.track_id)) mismatches.add(response.track_id)
+  }
+  return [...mismatches]
+}
 
-  return tracks.every((definition) => {
-    const response = submission.tracks.find((track) => track.track_id === definition.id)
-    return response !== undefined &&
-      response.target_style === definition.targetStyle &&
-      response.original.actual_condition === definition.versions[0].condition &&
-      response.version_a.actual_condition === definition.versions[1].condition &&
-      response.version_b.actual_condition === definition.versions[2].condition
-  })
+export function validateTrackMappings(submission: Submission) {
+  return getTrackMappingMismatches(submission).length === 0
 }
