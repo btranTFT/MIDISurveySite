@@ -1,0 +1,24 @@
+import { ArrowLeft, ArrowRight, Check, Headphones, ListMusic, RotateCcw, Sparkles, Volume2 } from 'lucide-react'
+
+interface NextProps { onNext: () => void }
+
+export function WelcomeScreen({ onNext }: NextProps) {
+  return <div className="welcome page-enter">
+    <div className="welcome-copy"><div className="section-eyebrow"><span className="eyebrow-dot" /> HUMAN LISTENING STUDY</div><h1 className="welcome-title">Human Listening Study:<br /><span>Procedural Game-Music Remastering</span></h1><p className="welcome-description">You will listen to short versions of game-music tracks and evaluate how well they match a target console style, preserve the original musical content, and maintain audio quality.<br /><br />No musical expertise is required. Please use headphones in a quiet environment. The study takes approximately 15–25 minutes.</p><button className="button button-primary button-large" onClick={onNext}>Begin study <ArrowRight size={18} /></button></div>
+    <div className="hero-art" aria-label="Concert lights"><div className="hero-art-inner"><div className="art-top"><span>THE LISTENING<br />SESSION</span><span>VOL. 01</span></div><div className="art-bottom"><span>MADE FOR<br />CURIOUS EARS.</span><span className="art-symbol">✳</span></div></div><div className="floating-label"><span className="floating-icon"><Sparkles size={17} /></span><span><strong>Your ears, your take.</strong><small>There&apos;s no wrong answer.</small></span></div></div>
+    <div className="welcome-footer"><span>YOUR OPINION IS THE MAIN EVENT</span><span>01 — 10 &nbsp; / &nbsp; LISTENING SESSION</span></div>
+  </div>
+}
+
+export function InstructionsScreen({ onNext, onBack }: NextProps & { onBack: () => void }) {
+  return <div className="content-page narrow-page page-enter"><div className="section-eyebrow"><span className="eyebrow-dot" /> BEFORE WE BEGIN</div><h1>Settle in &<br /><span>listen closely.</span></h1><p className="page-lead">A few things to know before you press play.</p><div className="instruction-list"><div><span className="instruction-icon"><Headphones size={21} /></span><section><h2>Find your listening space</h2><p>Use headphones or earphones in a quiet environment when possible.</p></section><span className="instruction-number">01</span></div><div><span className="instruction-icon teal"><ListMusic size={21} /></span><section><h2>Listen to all three versions</h2><p>Use the Original as a reference while rating Version A and Version B.</p></section><span className="instruction-number">02</span></div><div><span className="instruction-icon blue"><Sparkles size={21} /></span><section><h2>Trust your ears</h2><p>There are no right or wrong ratings. Use the audio controls as often as you need.</p></section><span className="instruction-number">03</span></div></div><div className="page-actions"><button className="button button-ghost" onClick={onBack}><ArrowLeft size={17} /> Back</button><button className="button button-primary" onClick={onNext}>Start listening <ArrowRight size={17} /></button></div></div>
+}
+
+interface FeedbackProps { value: string; onChange: (value: string) => void; onBack: () => void; onSubmit: () => void }
+export function FinalFeedback({ value, onChange, onBack, onSubmit }: FeedbackProps) {
+  return <div className="content-page narrow-page page-enter"><div className="section-eyebrow"><span className="eyebrow-dot" /> ONE LAST THING</div><h1>Anything else<br /><span>you&apos;d like to share?</span></h1><p className="page-lead">You made it through all ten tracks. We&apos;d love to hear any final thoughts about your listening experience.</p><label className="comment-label final-label" htmlFor="final-feedback">Your feedback <span>OPTIONAL</span></label><textarea id="final-feedback" rows={6} placeholder="Tell us what you thought..." value={value} onChange={(event) => onChange(event.target.value)} /><div className="page-actions"><button className="button button-ghost" onClick={onBack}><ArrowLeft size={17} /> Back</button><button className="button button-primary" onClick={onSubmit}>Submit responses <ArrowRight size={17} /></button></div></div>
+}
+
+export function ThankYouScreen({ onReset }: { onReset: () => void }) {
+  return <div className="content-page thank-you page-enter"><div className="thank-icon"><Check size={30} /></div><div className="section-eyebrow"><span className="eyebrow-dot" /> SESSION COMPLETE</div><h1>That&apos;s a wrap.<br /><span>Thanks for listening.</span></h1><p className="page-lead">Your responses have been saved successfully. Thanks for sharing your ears with us.</p><div className="thank-details"><span><Volume2 size={17} /> 10 tracks explored</span><span><Sparkles size={17} /> One great set of ears</span></div><button className="button button-outline" onClick={onReset}><RotateCcw size={16} /> Reset survey</button></div>
+}
